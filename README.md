@@ -103,32 +103,53 @@ go install github.com/nicholasgasior/gws@latest
 gws auth login
 ```
 
-### Custom Backend
+### Alternative: Gspread Backend
+
+For a pure-Python solution, install the optional `gspread` backend:
+
+```bash
+pip install openclaw-crm[gspread]
+```
+
+Set up credentials:
+
+1. Create a service account in Google Cloud Console with Sheets API access.
+2. Download the JSON key file.
+3. Set environment variable `GOOGLE_APPLICATION_CREDENTIALS` to the path of that file.
+4. Set `GSPREAD_SHEET_ID` (or use `CRM_SPREADSHEET_ID` as usual) to your spreadsheet ID.
+
+Then switch to the gspread backend in your code:
+
+```python
+from openclaw_crm.backends import GspreadBackend
+from openclaw_crm.sheets import set_backend
+
+set_backend(GspreadBackend())
+```
+
+Now run the CLI as usual; it will use gspread instead of gws.
+
+#### Custom Backend
 
 Implement the `SheetsBackend` interface to use any Google Sheets library:
 
 ```python
 from openclaw_crm.sheets import SheetsBackend, SheetResult, set_backend
 
-class GspreadBackend(SheetsBackend):
-    def __init__(self, credentials_path):
-        import gspread
-        self.gc = gspread.service_account(filename=credentials_path)
-
+class MyBackend(SheetsBackend):
     def read(self, spreadsheet_id, range_):
-        sh = self.gc.open_by_key(spreadsheet_id)
-        worksheet = sh.worksheet(range_.split("!")[0].strip("'"))
-        return SheetResult(success=True, data={"values": worksheet.get_all_values()})
+        # Your implementation
+        return SheetResult(success=True, data={"values": [...]})
 
     def append(self, spreadsheet_id, range_, values):
-        # ...implement
-        pass
+        # Your implementation
+        return SheetResult(success=True, data={...})
 
     def update(self, spreadsheet_id, range_, values):
-        # ...implement
-        pass
+        # Your implementation
+        return SheetResult(success=True, data={...})
 
-set_backend(GspreadBackend("credentials.json"))
+set_backend(MyBackend())
 ```
 
 ## 🤖 AI Agents Welcome!
