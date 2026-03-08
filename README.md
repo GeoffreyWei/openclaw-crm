@@ -103,6 +103,42 @@ go install github.com/nicholasgasior/gws@latest
 gws auth login
 ```
 
+## Airtable Backend
+
+As an alternative to Google Sheets, you can use Airtable as your data store.
+
+### Setup
+
+1. Create an Airtable base with two tables:
+   - **Pipeline** with the 21 fields listed in the Spreadsheet Setup section (Client, Contact, Source, etc.)
+   - **Revenue Log** with the 6 fields (Timestamp, Source Client, Channel, Signal Text, Mentioned Company, Status)
+2. Obtain your Airtable base ID and an API token.
+3. Set environment variables:
+
+   ```bash
+   export AIRTABLE_BASE_ID="your_base_id"
+   export AIRTABLE_API_TOKEN="your_api_token"
+   ```
+
+4. Install the optional dependency:
+
+   ```bash
+   pip install openclaw-crm[airtable]
+   ```
+
+### Usage
+
+In your Python code, set the Airtable backend before using the CRM:
+
+```python
+from openclaw_crm.sheets import set_backend
+from openclaw_crm.backends.airtable_backend import AirtableBackend
+
+set_backend(AirtableBackend())
+```
+
+The CRM will now read and write to your Airtable base. All operations (read, append, update) map directly to Airtable records, with field names matching the Pipeline columns.
+
 ### Custom Backend
 
 Implement the `SheetsBackend` interface to use any Google Sheets library:

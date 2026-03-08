@@ -26,6 +26,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
+airtable = ["pyairtable>=0.1.0"]
 
 [project.scripts]
 openclaw-crm = "openclaw_crm.cli:main"
